@@ -1,49 +1,71 @@
 export const personal = {
   name: 'Gnana Prakash Pragada',
-  title: 'Java Full Stack Developer',
+  title: 'Full-Stack & Mobile App Developer',
   experience: '1+',
   company: 'Cognizant Technology Solutions',
   location: 'Hyderabad, India',
   email: 'gnanaprakashpragada73738@gmail.com',
   phone: '+91-9493906266',
-  linkedin: 'https://linkedin.com/in/gnanaprakash',
-  github: '',
+  linkedin: 'https://www.linkedin.com/in/gnana-prakash-pragada-bb1a7a230/',
+  github: 'https://github.com/gnanaprakash2004?tab=repositories',
   leetcode: '',
   hackerrank: '',
   codechef: '',
-  resume: '/assets/resume.pdf',
+  resume: null,
 }
 
 export const skills = [
   {
     title: 'Programming Languages',
     icon: 'code',
-    items: ['Java', 'C', 'C++', 'Python'],
+    items: ['Java', 'JavaScript', 'Python', 'C++', 'C', 'SQL'],
   },
   {
     title: 'Frontend Development',
     icon: 'layout',
-    items: ['HTML5', 'CSS3', 'JavaScript', 'ReactJS', 'Bootstrap'],
+    items: ['HTML5', 'CSS3', 'JavaScript', 'ReactJS', 'React Native', 'Responsive Web Design', 'Tailwind CSS', 'Bootstrap'],
   },
   {
     title: 'Backend Development',
     icon: 'server',
-    items: ['Java', 'Spring Boot', 'Spring MVC', 'Hibernate', 'REST APIs', 'Microservices', 'Node.js', 'Express.js'],
+    items: ['Java', 'Spring Boot', 'Spring MVC', 'Hibernate', 'REST APIs', 'Node.js', 'Express.js', 'Microservices Architecture'],
   },
   {
-    title: 'Databases & Cloud',
+    title: 'Databases',
     icon: 'database',
-    items: ['MySQL', 'SQL', 'MongoDB', 'AWS'],
+    items: ['MySQL', 'MongoDB', 'Database Design', 'SQL Queries'],
   },
   {
-    title: 'Tools & Technologies',
+    title: 'Artificial Intelligence (AI)',
+    icon: 'ai',
+    items: [
+      'Artificial Intelligence Fundamentals',
+      'Generative AI',
+      'Large Language Models (LLMs)',
+      'Prompt Engineering',
+      'Retrieval-Augmented Generation (RAG) Fundamentals',
+      'AI Application Development',
+    ],
+  },
+  {
+    title: 'Machine Learning (ML)',
+    icon: 'ml',
+    items: ['Supervised Learning', 'Unsupervised Learning', 'Regression', 'Classification', 'Clustering', 'Feature Engineering', 'Model Evaluation', 'Scikit-learn'],
+  },
+  {
+    title: 'Deep Learning (DL)',
+    icon: 'dl',
+    items: ['Artificial Neural Networks (ANN)', 'Convolutional Neural Networks (CNN)', 'Recurrent Neural Networks (RNN)', 'Long Short-Term Memory (LSTM)', 'TensorFlow', 'Keras', 'PyTorch', 'Computer Vision'],
+  },
+  {
+    title: 'Data Science & Libraries',
+    icon: 'data',
+    items: ['Python', 'NumPy', 'Pandas', 'Matplotlib', 'Seaborn', 'Jupyter Notebook'],
+  },
+  {
+    title: 'Developer Tools & Technologies',
     icon: 'tool',
-    items: ['Git', 'GitLab', 'Maven', 'Linux', 'SonarQube', 'Sandbox', 'Jira', 'Confluence'],
-  },
-  {
-    title: 'Core Concepts',
-    icon: 'brain',
-    items: ['Object-Oriented Programming', 'Data Structures & Algorithms', 'Database Management', 'Agile Methodology'],
+    items: ['Git', 'GitHub', 'GitLab', 'VS Code', 'Eclipse', 'Postman', 'SonarQube', 'Jira', 'Confluence', 'Agile Methodologies', 'CI/CD', 'Maven', 'Linux', 'AWS', 'Sandbox', 'Object-Oriented Programming', 'Data Structures & Algorithms', 'Database Management'],
   },
 ]
 

@@ -1,18 +1,41 @@
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import emailjs from '@emailjs/browser'
 import {
-  ArrowDown, ArrowUp, Award, BrainCircuit, Briefcase, CheckCircle2,
-  ChevronRight, Code2, Database, Download, ExternalLink,
+  Activity, ArrowDown, ArrowUp, Award, BarChart3, Binary, Blocks, BookOpen, Bot, Boxes, Brain, BrainCircuit,
+  Braces, Briefcase, CheckCircle2, ChartColumn, ChartNoAxesCombined, ChevronRight, Code2, Cpu, Database, FileSearch, ExternalLink,
+  Headphones, KanbanSquare, MessageSquareCode, MonitorSmartphone, Network, ScanSearch, SlidersHorizontal,
+  Sparkles, SquareTerminal, TableProperties, Waypoints, Workflow,
   GraduationCap, Mail, MapPin, Menu, Moon, Phone, Server,
   Sun, X, Wrench,
 } from 'lucide-react'
-import { FaGithub, FaLinkedin } from 'react-icons/fa'
-import { Helmet } from 'react-helmet-async'
+import { FaAws, FaGithub, FaLinkedin } from 'react-icons/fa'
+import { DiCss3Full } from 'react-icons/di'
+import { VscVscode } from 'react-icons/vsc'
+import {
+  SiApachemaven, SiBootstrap, SiC, SiCplusplus, SiConfluence, SiEclipseide, SiExpress, SiGit, SiGithub,
+  SiGitlab, SiHibernate, SiHtml5, SiJira, SiJavascript, SiJupyter, SiKeras, SiLinux,
+  SiMongodb, SiMysql, SiNodedotjs, SiNumpy, SiOpenjdk, SiPandas, SiPostman,
+  SiPytorch, SiPython, SiReact, SiScikitlearn, SiSpring, SiSpringboot,
+  SiSonarqubeserver, SiTailwindcss, SiTensorflow,
+} from 'react-icons/si'
 import { personal, skills, experience, projects, achievements, certifications } from './data/portfolioData'
+import CinematicBackground from './CinematicBackground'
+import usePortfolioAnimations from './usePortfolioAnimations'
 
 const navItems = ['Home', 'About', 'Skills', 'Experience', 'Projects', 'Achievements', 'Certifications', 'Contact']
 const currentYear = new Date().getFullYear()
+const roles = ['Java Full-Stack Developer', 'Mobile App Developer', 'ReactJS Developer', 'Backend Developer', 'Problem Solver']
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+function subscribeToMotionChanges(callback) {
+  const query = window.matchMedia(REDUCED_MOTION_QUERY)
+  query.addEventListener('change', callback)
+  return () => query.removeEventListener('change', callback)
+}
+
+function getReducedMotionPreference() {
+  return window.matchMedia(REDUCED_MOTION_QUERY).matches
+}
 
 const iconMap = {
   code: Code2,
@@ -21,11 +44,92 @@ const iconMap = {
   database: Database,
   tool: Wrench,
   brain: BrainCircuit,
+  ai: Bot,
+  ml: Brain,
+  dl: Cpu,
+  data: BarChart3,
+}
+
+const skillIconMap = {
+  Java: { Icon: SiOpenjdk, color: '#ed8b00' },
+  JavaScript: { Icon: SiJavascript, color: '#f7df1e' },
+  Python: { Icon: SiPython, color: '#3776ab' },
+  'C++': { Icon: SiCplusplus, color: '#00599c' },
+  C: { Icon: SiC, color: '#a8b9cc' },
+  HTML5: { Icon: SiHtml5, color: '#e34f26' },
+  CSS3: { Icon: DiCss3Full, color: '#1572b6' },
+  Bootstrap: { Icon: SiBootstrap, color: '#7952b3' },
+  ReactJS: { Icon: SiReact, color: '#61dafb' },
+  'React Native': { Icon: SiReact, color: '#61dafb' },
+  'Tailwind CSS': { Icon: SiTailwindcss, color: '#06b6d4' },
+  'Spring Boot': { Icon: SiSpringboot, color: '#6db33f' },
+  'Spring MVC': { Icon: SiSpring, color: '#6db33f' },
+  Hibernate: { Icon: SiHibernate, color: '#59666c' },
+  'Node.js': { Icon: SiNodedotjs, color: '#339933' },
+  'Express.js': { Icon: SiExpress, color: '#aeb6d6' },
+  MySQL: { Icon: SiMysql, color: '#4479a1' },
+  MongoDB: { Icon: SiMongodb, color: '#47a248' },
+  'Scikit-learn': { Icon: SiScikitlearn, color: '#f7931e' },
+  TensorFlow: { Icon: SiTensorflow, color: '#ff6f00' },
+  Keras: { Icon: SiKeras, color: '#d00000' },
+  PyTorch: { Icon: SiPytorch, color: '#ee4c2c' },
+  NumPy: { Icon: SiNumpy, color: '#4dabcf' },
+  Pandas: { Icon: SiPandas, color: '#b7a3ff' },
+  'Jupyter Notebook': { Icon: SiJupyter, color: '#f37626' },
+  Git: { Icon: SiGit, color: '#f05032' },
+  GitHub: { Icon: SiGithub, color: '#dce3ff' },
+  GitLab: { Icon: SiGitlab, color: '#fc6d26' },
+  'VS Code': { Icon: VscVscode, color: '#007acc' },
+  Eclipse: { Icon: SiEclipseide, color: '#a891dd' },
+  Postman: { Icon: SiPostman, color: '#ff6c37' },
+  SonarQube: { Icon: SiSonarqubeserver, color: '#4e9bcd' },
+  Jira: { Icon: SiJira, color: '#2684ff' },
+  Confluence: { Icon: SiConfluence, color: '#2684ff' },
+  Linux: { Icon: SiLinux, color: '#fcc624' },
+  Maven: { Icon: SiApachemaven, color: '#c71a36' },
+  AWS: { Icon: FaAws, color: '#ff9900' },
+}
+
+const conceptIconMap = {
+  SQL: Database,
+  'Responsive Web Design': MonitorSmartphone,
+  'REST APIs': Braces,
+  'Microservices Architecture': Boxes,
+  'Database Design': TableProperties,
+  'SQL Queries': SquareTerminal,
+  'Artificial Intelligence Fundamentals': BrainCircuit,
+  'Generative AI': Sparkles,
+  'Large Language Models (LLMs)': Brain,
+  'Prompt Engineering': MessageSquareCode,
+  'Retrieval-Augmented Generation (RAG) Fundamentals': FileSearch,
+  'AI Application Development': Bot,
+  'Supervised Learning': Activity,
+  'Unsupervised Learning': Network,
+  Regression: ChartColumn,
+  Classification: Blocks,
+  Clustering: Waypoints,
+  'Feature Engineering': SlidersHorizontal,
+  'Model Evaluation': ChartNoAxesCombined,
+  'Artificial Neural Networks (ANN)': Network,
+  'Convolutional Neural Networks (CNN)': ScanSearch,
+  'Recurrent Neural Networks (RNN)': Workflow,
+  'Long Short-Term Memory (LSTM)': Cpu,
+  'Computer Vision': ScanSearch,
+  Matplotlib: ChartColumn,
+  Seaborn: Activity,
+  'Agile Methodologies': KanbanSquare,
+  'CI/CD': Workflow,
+  Sandbox: Boxes,
+  'Object-Oriented Programming': Blocks,
+  'Data Structures & Algorithms': Binary,
+  'Database Management': Database,
 }
 
 function Counter({ value, suffix = '' }) {
   const [count, setCount] = useState(0)
+  const shouldReduceMotion = useSyncExternalStore(subscribeToMotionChanges, getReducedMotionPreference, () => false)
   useEffect(() => {
+    if (shouldReduceMotion) return
     let frame
     let start
     const animate = (time) => {
@@ -36,21 +140,64 @@ function Counter({ value, suffix = '' }) {
     }
     frame = requestAnimationFrame(animate)
     return () => cancelAnimationFrame(frame)
-  }, [value])
-  return <>{count}{suffix}</>
+  }, [value, shouldReduceMotion])
+  return <>{shouldReduceMotion ? value : count}{suffix}</>
+}
+
+function ScrollIndicators() {
+  const progressRef = useRef(null)
+  const backToTopRef = useRef(null)
+
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
+      const progress = scrollableHeight ? (window.scrollY / scrollableHeight) * 100 : 0
+      if (progressRef.current) progressRef.current.style.width = `${progress}%`
+      backToTopRef.current?.classList.toggle('visible', progress > 12)
+    }
+    const onScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(update)
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    update()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
+  const scrollToTop = () => {
+    const behavior = window.matchMedia(REDUCED_MOTION_QUERY).matches ? 'instant' : 'smooth'
+    window.scrollTo({ top: 0, behavior })
+  }
+
+  return (
+    <>
+      <div className="scroll-progress" ref={progressRef} />
+      <button className="back-top" ref={backToTopRef} onClick={scrollToTop} aria-label="Back to top"><ArrowUp size={18} /></button>
+    </>
+  )
 }
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark')
+  const prefersReducedMotion = useSyncExternalStore(subscribeToMotionChanges, getReducedMotionPreference, () => false)
   const [active, setActive] = useState('Home')
-  const [progress, setProgress] = useState(0)
   const [roleIndex, setRoleIndex] = useState(0)
   const [selectedProject, setSelectedProject] = useState(null)
   const [formStatus, setFormStatus] = useState({ type: '', message: '' })
   const [sending, setSending] = useState(false)
+  const contentRef = useRef(null)
+  const backgroundState = useRef({ far: 0, mid: 0, near: 0 })
 
-  const roles = ['Java Full Stack Developer', 'ReactJS Developer', 'Backend Developer', 'Software Engineer', 'Problem Solver']
+  usePortfolioAnimations(contentRef, backgroundState)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -58,29 +205,38 @@ function App() {
   }, [theme])
 
   useEffect(() => {
+    if (prefersReducedMotion) return undefined
     const interval = setInterval(() => setRoleIndex((i) => (i + 1) % roles.length), 2600)
     return () => clearInterval(interval)
-  }, [roles.length])
+  }, [prefersReducedMotion])
 
   useEffect(() => {
+    let frame = 0
     const onScroll = () => {
-      const height = document.documentElement.scrollHeight - window.innerHeight
-      setProgress(height ? (window.scrollY / height) * 100 : 0)
-      navItems.forEach((item) => {
-        const section = document.getElementById(item.toLowerCase())
-        if (section) {
-          const rect = section.getBoundingClientRect()
-          if (rect.top <= 140 && rect.bottom >= 140) setActive(item)
-        }
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        navItems.forEach((item) => {
+          const section = document.getElementById(item.toLowerCase())
+          if (section) {
+            const rect = section.getBoundingClientRect()
+            if (rect.top <= 140 && rect.bottom >= 140) setActive(item)
+          }
+        })
       })
     }
     window.addEventListener('scroll', onScroll)
+    window.addEventListener('resize', onScroll)
     onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   const scrollTo = (id) => {
-    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById(id.toLowerCase())?.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth' })
     setMenuOpen(false)
   }
 
@@ -100,7 +256,10 @@ function App() {
     const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY
     if (!serviceId || !templateId || !publicKey) {
-      setFormStatus({ type: 'error', message: 'Email service is not configured yet. Please use Email Me or LinkedIn.' })
+      const subject = encodeURIComponent(data.subject)
+      const body = encodeURIComponent(`Name: ${data.name}\nEmail: ${data.email}\n\n${data.message}`)
+      window.location.href = `mailto:${personal.email}?subject=${subject}&body=${body}`
+      setFormStatus({ type: 'success', message: 'Opening your email app with the message prepared.' })
       return
     }
     setSending(true)
@@ -118,19 +277,22 @@ function App() {
 
   return (
     <>
-      <Helmet>
-        <title>Gnana Prakash Pragada | Java Full Stack Developer</title>
-        <meta name="description" content="Portfolio of Gnana Prakash Pragada, Java Full Stack Developer specializing in Java, Spring Boot, ReactJS and AWS." />
-        <meta name="theme-color" content="#070914" />
-      </Helmet>
-      <div className="scroll-progress" style={{ width: `${progress}%` }} />
-      <nav className="navbar">
+      <CinematicBackground scrollState={backgroundState} />
+      <div className="site-content" ref={contentRef}>
+      <ScrollIndicators />
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <nav className="navbar" aria-label="Primary navigation">
         <button className="brand" onClick={() => scrollTo('home')} aria-label="Go to home">
           <span>GP</span>
         </button>
-        <div className={`nav-links ${menuOpen ? 'open' : ''}`}>
+        <div id="primary-navigation" className={`nav-links ${menuOpen ? 'open' : ''}`}>
           {navItems.map((item) => (
-            <button key={item} className={active === item ? 'active' : ''} onClick={() => scrollTo(item)}>
+            <button
+              key={item}
+              className={active === item ? 'active' : ''}
+              aria-current={active === item ? 'location' : undefined}
+              onClick={() => scrollTo(item)}
+            >
               {item}
             </button>
           ))}
@@ -139,65 +301,82 @@ function App() {
           <button className="icon-button" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} aria-label="Toggle theme">
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          <button className="icon-button menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-label="Toggle menu">
+          <button
+            className="icon-button menu-button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label="Toggle menu"
+            aria-controls="primary-navigation"
+            aria-expanded={menuOpen}
+          >
             {menuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
         </div>
       </nav>
 
-      <main>
+      <main id="main-content">
         <section id="home" className="hero section">
-          <div className="orb orb-one" /><div className="orb orb-two" />
-          <motion.div className="hero-copy" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
+          <div className="hero-copy">
             <p className="eyebrow">Hello, I'm</p>
             <h1>{personal.name}</h1>
-            <div className="role-wrap"><span className="role-accent" /> <AnimatePresence mode="wait">
-              <motion.p key={roles[roleIndex]} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
-                {roles[roleIndex]}
-              </motion.p>
-            </AnimatePresence></div>
+            <div className="role-wrap"><span className="role-accent" /><p className="role-text" key={roles[roleIndex]}>{roles[roleIndex]}</p></div>
             <p className="hero-description">
-              Java Full Stack Developer with 1+ year of experience building scalable and responsive applications using ReactJS, Java, Spring Boot, and modern web technologies.
+              Full-Stack and Mobile App Developer with 1+ year of experience building responsive web and mobile applications using ReactJS, React Native, Java, Spring Boot, and Node.js. Interested in AI, machine learning, and deep learning.
             </p>
             <div className="hero-actions">
               <button className="button primary" onClick={() => scrollTo('projects')}>View My Projects <ChevronRight size={17} /></button>
-              <a className="button secondary" href={personal.resume} download="Gnana-Prakash-Pragada-Resume.pdf">Download Resume <Download size={17} /></a>
+              {personal.resume
+                ? <a className="button secondary" href={personal.resume} download="Gnana-Prakash-Pragada-Resume.pdf">Download Resume <ExternalLink size={17} /></a>
+                : <button className="button secondary" onClick={() => scrollTo('contact')}>Request Resume <Mail size={17} /></button>}
               <button className="button ghost" onClick={() => scrollTo('contact')}>Contact Me</button>
             </div>
             <div className="social-row">
               {[
-                ['GitHub', FaGithub, personal.github],
-                ['LinkedIn', FaLinkedin, personal.linkedin],
-                ['Email', Mail, `mailto:${personal.email}`],
-              ].map(([label, Icon, link]) => (
-                <a key={label} href={link || '#contact'} onClick={link ? undefined : () => scrollTo('contact')} aria-label={label}><Icon size={19} /></a>
+                { label: 'GitHub', Icon: FaGithub, href: personal.github, external: true },
+                { label: 'LinkedIn', Icon: FaLinkedin, href: personal.linkedin, external: true },
+                { label: 'Email', Icon: Mail, href: '#contact', external: false },
+              ].map(({ label, Icon, href, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  onClick={external ? undefined : (event) => {
+                    event.preventDefault()
+                    scrollTo('contact')
+                  }}
+                  aria-label={external ? `Open ${label} profile in a new tab` : 'Scroll to Contact'}
+                >
+                  <Icon size={19} aria-hidden="true" focusable="false" />
+                </a>
               ))}
             </div>
-          </motion.div>
-          <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}>
+          </div>
+          <div className="hero-visual">
             <div className="profile-shell">
-              <div className="profile-ring" />
-              <img src="/assets/profile.svg" alt="Gnana Prakash Pragada profile placeholder" />
-              <span className="tech-badge java">Java</span>
-              <span className="tech-badge react">React</span>
-              <span className="tech-badge spring">Spring</span>
-              <span className="tech-badge mysql">MySQL</span>
+              <img
+                src="/assets/profile.jpg"
+                alt="Portrait of Gnana Prakash Pragada"
+                width="768"
+                height="961"
+                fetchPriority="high"
+                decoding="async"
+              />
             </div>
-          </motion.div>
+          </div>
         </section>
 
         <Section id="about" eyebrow="Get to know me" title="About Me">
           <div className="about-grid">
-            <motion.div className="about-copy" whileInView={{ opacity: [0, 1], y: [20, 0] }} viewport={{ once: true }}>
-              <p>I am a passionate Java Full Stack Developer currently working at Cognizant Technology Solutions. I specialize in developing responsive frontend interfaces and scalable backend services using ReactJS, Java, Spring Boot, and microservices architecture.</p>
-              <p>I enjoy solving challenging technical problems, optimizing application performance, writing clean and maintainable code, and continuously exploring new technologies.</p>
-            </motion.div>
+            <div className="about-copy" data-scroll-reveal>
+              <p>Currently at Cognizant Technology Solutions, I build responsive full-stack web and mobile applications with ReactJS, React Native, Java, Spring Boot, and Node.js, backed by MySQL and MongoDB.</p>
+              <p>I enjoy solving software problems and building scalable applications. I am also interested in artificial intelligence, machine learning, and deep learning, and continue to learn through hands-on exploration.</p>
+            </div>
             <div className="stats-grid">
-              {[['1+', 'Years Experience'], ['600+', 'Problems Solved'], ['2+', 'Major Projects'], ['5-Star', 'HackerRank Badges']].map(([value, label], i) => (
-                <motion.div className="stat-card" key={label} whileInView={{ opacity: [0, 1], y: [18, 0] }} transition={{ delay: i * 0.08 }} viewport={{ once: true }}>
+              {[[ '1+', 'Years Experience' ], [ '600+', 'Problems Solved' ], [ '2+', 'Major Projects' ], [ '5-Star', 'HackerRank Badges' ]].map(([value, label]) => (
+                <div className="stat-card" key={label} data-scroll-reveal>
                   <strong>{value.includes('+') ? <><Counter value={parseInt(value)} suffix="+" /></> : value}</strong>
                   <span>{label}</span>
-                </motion.div>
+                </div>
               ))}
             </div>
           </div>
@@ -205,13 +384,22 @@ function App() {
 
         <Section id="skills" eyebrow="What I work with" title="My Technical Expertise">
           <div className="skills-grid">
-            {skills.map((skill, i) => {
+            {skills.map((skill) => {
               const Icon = iconMap[skill.icon]
               return (
-                <motion.article className="skill-card" key={skill.title} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} viewport={{ once: true }}>
+                <article className="skill-card" key={skill.title} data-scroll-reveal>
                   <div className="card-heading"><div className="card-icon"><Icon size={21} /></div><h3>{skill.title}</h3></div>
-                  <div className="tag-list">{skill.items.map((item) => <span key={item}>{item}</span>)}</div>
-                </motion.article>
+                  <div className="tag-list skill-tag-list">{skill.items.map((item) => {
+                    const technology = skillIconMap[item]
+                    const TechnologyIcon = technology?.Icon ?? conceptIconMap[item]
+                    return (
+                      <span key={item}>
+                        {TechnologyIcon && <TechnologyIcon aria-hidden="true" focusable="false" style={technology?.color ? { color: technology.color } : undefined} />}
+                        {item}
+                      </span>
+                    )
+                  })}</div>
+                </article>
               )
             })}
           </div>
@@ -220,7 +408,7 @@ function App() {
         <Section id="experience" eyebrow="Career journey" title="Professional Experience">
           <div className="timeline">
             {experience.map((job, i) => (
-              <motion.article className="timeline-item" key={job.role + i} initial={{ opacity: 0, x: i % 2 ? 25 : -25 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+              <article className="timeline-item" key={job.role + i} data-scroll-reveal>
                 <div className="timeline-dot"><Briefcase size={16} /></div>
                 <div className="timeline-card">
                   <div className="timeline-top">
@@ -230,7 +418,7 @@ function App() {
                   <ul>{job.points.map((point) => <li key={point}><CheckCircle2 size={15} />{point}</li>)}</ul>
                   <div className="tag-list">{job.stack.map((item) => <span key={item}>{item}</span>)}</div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </Section>
@@ -238,12 +426,12 @@ function App() {
         <Section id="projects" eyebrow="Selected work" title="Featured Projects">
           <div className="projects-grid">
             {projects.map((project, i) => (
-              <motion.article className="project-card" key={project.title} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.12 }} viewport={{ once: true }}>
-                <div className={`project-visual project-${i + 1}`}>
-                  <div className="browser-bar"><i /><i /><i /></div>
-                  <div className="project-ui">
-                    {i === 0 ? <><div className="mini-sidebar" /><div className="mini-content"><b>Library Console</b><div className="mini-grid"><span /><span /><span /></div></div></> :
-                      <><div className="pod-cover" /><div className="pod-lines"><b>PodStream</b><span /><span /></div></>}
+              <article className="project-card" key={project.title} data-scroll-reveal>
+                <div className={`project-visual project-${i + 1}`} aria-hidden="true">
+                  <div className="project-art">
+                    <span className="project-art-icon">{i === 0 ? <BookOpen size={34} /> : <Headphones size={34} />}</span>
+                    <span className="project-art-title">{project.title}</span>
+                    <span className="project-art-caption">Project overview</span>
                   </div>
                 </div>
                 <div className="project-body">
@@ -252,60 +440,61 @@ function App() {
                   <p>{project.description}</p>
                   <div className="tag-list">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
                   <div className="project-actions">
-                    <button className="text-button" onClick={() => setSelectedProject(project)}>View Details <ArrowDown size={15} /></button>
-                    {project.github && <a className="icon-button" href={project.github} target="_blank" rel="noreferrer" aria-label="GitHub"><FaGithub size={17} /></a>}
-                    {project.live && <a className="icon-button" href={project.live} target="_blank" rel="noreferrer" aria-label="Live demo"><ExternalLink size={17} /></a>}
+                    <button className="text-button" onClick={() => setSelectedProject(project)} aria-label={`View details for ${project.title}`}>View Details <ArrowDown size={15} /></button>
+                    {project.github && <a className="icon-button" href={project.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><FaGithub size={17} /></a>}
+                    {project.live && <a className="icon-button" href={project.live} target="_blank" rel="noopener noreferrer" aria-label="Live demo"><ExternalLink size={17} /></a>}
                   </div>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </Section>
 
         <Section id="achievements" eyebrow="Milestones" title="Achievements & Coding Profiles">
           <div className="achievement-grid">
-            {achievements.map((item, i) => (
-              <motion.article className="achievement-card" key={item.detail} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.06 }} viewport={{ once: true }}>
+            {achievements.map((item) => (
+              <article className="achievement-card" key={item.detail} data-scroll-reveal>
                 <div className="achievement-icon"><Award size={24} /></div>
                 <strong>{item.title}</strong><h3>{item.detail}</h3><p>{item.label}</p>
-              </motion.article>
+              </article>
             ))}
           </div>
         </Section>
 
         <Section id="certifications" eyebrow="Continuous learning" title="Certifications">
           <div className="cert-grid">
-            {certifications.map(([name, issuer, description], i) => (
-              <motion.article className="cert-card" key={name} whileInView={{ opacity: [0, 1], y: [15, 0] }} transition={{ delay: i * 0.05 }} viewport={{ once: true }}>
+            {certifications.map(([name, issuer, description]) => (
+              <article className="cert-card" key={name} data-scroll-reveal>
                 <div className="cert-icon"><Award size={22} /></div>
                 <div><p>{issuer}</p><h3>{name}</h3><span>{description}</span></div>
-              </motion.article>
+              </article>
             ))}
           </div>
-          <div className="education-card">
+          <div className="education-card" data-scroll-reveal>
+            <p className="education-heading">Education</p>
             <div className="education-icon"><GraduationCap size={28} /></div>
             <div><p>2025</p><h3>Bachelor of Technology in Information Technology</h3><span>Aditya College of Engineering and Technology</span><p><MapPin size={14} /> Surampalem, Andhra Pradesh, India</p></div>
           </div>
         </Section>
 
         <Section id="contact" eyebrow="Start a conversation" title="Let's Build Something Amazing Together!" centered>
-          <p className="contact-intro">Have an exciting opportunity or project in mind? Feel free to connect with me. I'm always interested in discussing technology, software development, and new opportunities.</p>
+          <p className="contact-intro" data-scroll-reveal>Have an exciting opportunity or project in mind? Feel free to connect with me. I'm always interested in discussing technology, software development, and new opportunities.</p>
           <div className="contact-grid">
-            <div className="contact-details">
+            <div className="contact-details" data-scroll-reveal>
               <a href={`mailto:${personal.email}`}><Mail size={20} /><div><span>Email</span><strong>{personal.email}</strong></div></a>
               <a href={`tel:${personal.phone.replace(/[^+\d]/g, '')}`}><Phone size={20} /><div><span>Phone</span><strong>{personal.phone}</strong></div></a>
               <div className="contact-detail"><MapPin size={20} /><div><span>Location</span><strong>{personal.location}</strong></div></div>
               <div className="contact-links">
                 <a className="button secondary" href={`mailto:${personal.email}`}>Email Me</a>
-                {personal.linkedin && <a className="button ghost" href={personal.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-                {personal.github && <a className="button ghost" href={personal.github} target="_blank" rel="noreferrer">GitHub</a>}
+                {personal.linkedin && <a className="button ghost" href={personal.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>}
+                {personal.github && <a className="button ghost" href={personal.github} target="_blank" rel="noopener noreferrer">GitHub</a>}
               </div>
             </div>
-            <form className="contact-form" onSubmit={submitForm} noValidate>
-              <div className="form-row"><label>Name<input name="name" placeholder="Your name" /></label><label>Email<input name="email" type="email" placeholder="you@example.com" /></label></div>
-              <label>Subject<input name="subject" placeholder="Project or opportunity" /></label>
-              <label>Message<textarea name="message" rows="5" placeholder="Tell me about your idea..." /></label>
-              {formStatus.message && <p className={`form-status ${formStatus.type}`}>{formStatus.message}</p>}
+            <form className="contact-form" onSubmit={submitForm} noValidate data-scroll-reveal>
+              <div className="form-row"><label>Name<input name="name" autoComplete="name" placeholder="Your name" required /></label><label>Email<input name="email" type="email" autoComplete="email" placeholder="you@example.com" required /></label></div>
+              <label>Subject<input name="subject" placeholder="Project or opportunity" required /></label>
+              <label>Message<textarea name="message" rows="5" placeholder="Tell me about your idea..." required /></label>
+              {formStatus.message && <p className={`form-status ${formStatus.type}`} role={formStatus.type === 'error' ? 'alert' : 'status'}>{formStatus.message}</p>}
               <button className="button primary" type="submit" disabled={sending}>{sending ? 'Sending...' : 'Send Message'} <ChevronRight size={17} /></button>
             </form>
           </div>
@@ -314,24 +503,23 @@ function App() {
 
       <footer>
         <div className="footer-brand"><strong>{personal.name}</strong><span>{personal.title}</span></div>
-        <div className="footer-nav">{navItems.slice(0, 6).map((item) => <button key={item} onClick={() => scrollTo(item)}>{item}</button>)}</div>
+        <nav className="footer-nav" aria-label="Footer navigation">{navItems.map((item) => <button key={item} onClick={() => scrollTo(item)}>{item}</button>)}</nav>
         <p>© {currentYear} {personal.name}. All rights reserved.</p>
       </footer>
-      <button className={`back-top ${progress > 12 ? 'visible' : ''}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top"><ArrowUp size={18} /></button>
-
-      <AnimatePresence>
-        {selectedProject && (
-          <motion.div className="modal-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedProject(null)}>
-            <motion.div className="project-modal" initial={{ opacity: 0, y: 20, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20 }} onClick={(event) => event.stopPropagation()}>
-              <button className="modal-close" onClick={() => setSelectedProject(null)} aria-label="Close details"><X size={20} /></button>
-              <p className="project-duration">{selectedProject.duration}</p><h2>{selectedProject.title}</h2><p>{selectedProject.description}</p>
+      {selectedProject && (
+          <div className="modal-backdrop" onClick={() => setSelectedProject(null)} onKeyDown={(event) => {
+            if (event.key === 'Escape') setSelectedProject(null)
+          }}>
+            <div className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" onClick={(event) => event.stopPropagation()}>
+              <button className="modal-close" onClick={() => setSelectedProject(null)} aria-label="Close details" autoFocus><X size={20} /></button>
+              <p className="project-duration">{selectedProject.duration}</p><h2 id="project-modal-title">{selectedProject.title}</h2><p>{selectedProject.description}</p>
               <h3>Key Features</h3><ul>{selectedProject.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
               <h3>Achievements</h3><ul>{selectedProject.achievements.map((item) => <li key={item}>{item}</li>)}</ul>
               <div className="tag-list">{selectedProject.stack.map((item) => <span key={item}>{item}</span>)}</div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </div>
+          </div>
+      )}
+      </div>
     </>
   )
 }
@@ -339,9 +527,9 @@ function App() {
 function Section({ id, eyebrow, title, centered = false, children }) {
   return (
     <section id={id} className={`section content-section ${centered ? 'centered' : ''}`}>
-      <motion.header className="section-header" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
+      <header className="section-header" data-scroll-reveal>
         <p>{eyebrow}</p><h2>{title}</h2><span />
-      </motion.header>
+      </header>
       {children}
     </section>
   )

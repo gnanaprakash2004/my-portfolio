@@ -1,70 +1,82 @@
-# Gnana Prakash Pragada - Portfolio
+# Gnana Prakash Pragada — Developer Portfolio
 
-A premium responsive developer portfolio built with React, Vite, Framer Motion, and Lucide icons.
+A responsive React + Vite portfolio featuring a lightweight canvas particle background, GSAP/ScrollTrigger motion, and centralized profile content.
 
-## Features
-
-- Dark/light themes
-- Responsive navigation and sticky progress indicator
-- Animated role rotation, counters, cards, and page sections
-- Centralized portfolio content
-- Configurable project and social links
-- Validated EmailJS contact form
-- Custom project details modal and 404-ready SPA routing
-- SEO metadata and accessible controls
-
-## Setup
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Create a `.env` file from `.env.example` and add your EmailJS service ID, template ID, and public key.
-
-Place the user's actual resume at `public/assets/resume.pdf`. The filename used for downloads is `Gnana-Prakash-Pragada-Resume.pdf`.
-
-Configure portfolio URLs and content in `src/data/portfolioData.js`.
-
-## Build
+Create `.env` from `.env.example` if you want to send contact messages through EmailJS. Without those values, the form prepares an email using the visitor's default mail app.
 
 ```bash
+cp .env.example .env
+```
+
+On PowerShell, use `Copy-Item .env.example .env`.
+
+The `VITE_EMAILJS_*` values are included in the client bundle at build time. Use only EmailJS's intended public key here; never put private server credentials or unrelated API secrets in `VITE_*` variables.
+
+## Content and assets
+
+- Edit profile details, skills, experience, projects, achievements, and certifications in `src/data/portfolioData.js`.
+- The existing profile photo is `public/assets/profile.jpg`.
+- Project repository and live-demo links are blank until real URLs are provided; add verified links in the project data.
+- Add the actual resume at `public/assets/resume.pdf` and set `personal.resume` before enabling the download button.
+
+## Production build
+
+```bash
+npm run lint
 npm run build
 npm run preview
 ```
 
-## GitHub
+The Vite production output is `dist/`.
+
+## Publish this existing repository to GitHub
+
+This project already has Git history. Check it before committing or adding a remote:
 
 ```bash
-git init
-git add .
-git commit -m "Initial portfolio website"
-git branch -M main
-git remote add origin YOUR_GITHUB_REPOSITORY_URL
-git push -u main
+git status --short
+git branch --show-current
+git remote -v
 ```
 
-Create a repository on GitHub, copy its HTTPS or SSH URL, and replace `YOUR_GITHUB_REPOSITORY_URL`. Never commit `.env` or EmailJS private credentials.
+Create an empty GitHub repository (do not initialize it with another README or license). Stage and commit only the changes you intend to publish:
 
-## Vercel
+```bash
+git add .
+git status --short
+git commit -m "Update developer portfolio"
+```
 
-1. Import the GitHub repository at <https://vercel.com/>.
-2. Framework preset: Vite.
-3. Build command: `npm run build`.
-4. Output directory: `dist`.
-5. Add the three `VITE_EMAILJS_*` environment variables.
-6. Deploy and verify the URL.
+If `git remote -v` shows an existing `origin`, keep it and push the current branch:
 
-The included `public/_redirects` supports Netlify SPA routing.
+```bash
+git push -u origin main
+```
 
-## Netlify
+If there is no remote, add the URL of the repository you created, then push:
 
-1. Import the repository at <https://netlify.com/>.
-2. Build command: `npm run build`.
-3. Publish directory: `dist`.
-4. Add the three `VITE_EMAILJS_*` environment variables.
-5. Deploy and verify the URL.
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
+git push -u origin main
+```
 
-## Custom Domain
+Replace the two uppercase values with your GitHub username and repository name. If your current branch is not `main`, use the branch shown by `git branch --show-current`. Do not reinitialize the repository, replace an existing remote, or force-push.
 
-Purchase a domain from a registrar, then add it in Vercel or Netlify domain settings. Create the DNS records shown by the platform, typically `A` or `ALIAS` for the apex domain and `CNAME` for `www`. Wait for verification, then enable automatic HTTPS and redirect `www` to the apex or vice versa.
+## Deploy on Vercel
+
+1. Push the existing repository to GitHub using the safe steps above.
+2. Sign in at <https://vercel.com/>, choose **Add New → Project**, and import the repository.
+3. Use the Vite settings: install `npm install`, build `npm run build`, output directory `dist`.
+4. If EmailJS sending is configured, add `VITE_EMAILJS_SERVICE_ID`, `VITE_EMAILJS_TEMPLATE_ID`, and `VITE_EMAILJS_PUBLIC_KEY` under the project's Environment Variables, then redeploy. The form retains its mail-app fallback when they are not set.
+5. Deploy, open the Vercel-generated URL, and test the hero, section navigation, project details, contact links, and contact form.
+
+This is a single-page site with in-page navigation and no client-side route paths, so it does not need a `vercel.json` rewrite. No public deployment URL is claimed until Vercel completes a deployment.
+
+The `public/_redirects` file is retained for Netlify hosting; Vercel does not use it.
